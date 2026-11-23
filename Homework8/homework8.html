@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework - Modes of Convergence & Bayesian Inference</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+      line-height: 1.6;
+      background-color: #fff;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 5px; color: #111; }
+    .subtitle { color: #555; margin-bottom: 25px; font-size: 0.95rem; }
+    .divider { border-bottom: 2px solid #0066cc; margin: 35px 0 25px 0; }
+    h2 { font-size: 1.35rem; color: #004499; margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    h3 { font-size: 1.05rem; color: #222; margin-top: 20px; }
+    .card { background: #fcfcfc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 18px; margin-bottom: 20px; }
+    label { font-weight: 600; display: inline-block; margin-bottom: 5px; font-size: 0.9rem; }
+    input[type="number"] {
+      width: 90px;
+      padding: 6px;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-right: 12px;
+      margin-bottom: 10px;
+    }
+    button { padding: 7px 15px; font-size: 0.9rem; cursor: pointer; background: #0066cc; color: white; border: none; border-radius: 4px; }
+    button:hover { background: #004499; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+    th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+    th { background-color: #f1f5f9; }
+    code { background: #f4f4f4; padding: 2px 5px; font-size: 0.88em; border-radius: 3px; font-family: monospace; }
+    .output-box { background: #f0f7ff; border-left: 4px solid #0066cc; padding: 12px; margin-top: 15px; font-family: monospace; font-size: 0.9rem; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Probability Limit Theorems & Bayesian Inference</h1>
+  <div class="subtitle">Modes of Stochastic Convergence, Role of √n, and Conditional Probability Updating</div>
+  <div class="divider"></div>
+
+  <!-- PART 1 -->
+  <h2>Part 1: Modes of Convergence in Probability Theory</h2>
+
+  <div class="card">
+    <p>
+      In probability theory, a sequence of random variables $X_1, X_2, \dots, X_n$ can converge to a limit $X$ in several distinct ways. Understanding their hierarchy is crucial for asymptotic statistics:
+    </p>
+
+    <ul>
+      <li>
+        <strong>Almost Sure Convergence ($X_n \xrightarrow{a.s.} X$):</strong>
+        The strongest form of pointwise convergence. The set of outcomes $\omega$ where $\lim_{n\to\infty} X_n(\omega) = X(\omega)$ has probability 1:
+        <br><code>P({ω : lim Xₙ(ω) = X(ω)}) = 1</code>.
+        <br><em>Role:</em> Governs the <strong>Strong Law of Large Numbers (SLLN)</strong>, guaranteeing that individual sample paths almost certainly stabilize at the true mean $\mu$.
+      </li>
+      <li>
+        <strong>Mean-Square Convergence / $L^2$ ($X_n \xrightarrow{L^2} X$):</strong>
+        The expected squared error vanishes as $n \to \infty$:
+        <br><code>lim E[(Xₙ - X)²] = 0</code>.
+        <br><em>Role:</em> Essential in estimation theory and MSE (Mean Squared Error) consistency. If an unbiased estimator's variance goes to zero, it converges in $L^2$ (and thus in probability) to the true parameter.
+      </li>
+      <li>
+        <strong>Convergence in Probability ($X_n \xrightarrow{p} X$):</strong>
+        For any threshold $\epsilon > 0$, the probability of deviating from $X$ by more than $\epsilon$ approaches zero:
+        <br><code>lim P(|Xₙ - X| &gt; ε) = 0</code>.
+        <br><em>Role:</em> Governs the <strong>Weak Law of Large Numbers (WLLN)</strong> and defines <em>statistical consistency</em> of estimators ($\hat{\theta}_n \xrightarrow{p} \theta$).
+      </li>
+      <li>
+        <strong>Convergence in Distribution ($X_n \xrightarrow{d} X$):</strong>
+        The weakest mode. Only the cumulative distribution functions (CDFs) converge at all continuity points of $F_X$:
+        <br><code>lim Fₙ(x) = F(x)</code>. It does not require $X_n$ and $X$ to be defined on the same probability space.
+        <br><em>Role:</em> Governs the <strong>Central Limit Theorem (CLT)</strong>, where standardized sums converge in shape to a Gaussian distribution.
+      </li>
+    </ul>
+
+    <table>
+      <tr>
+        <th>Mode</th>
+        <th>Implication Hierarchy</th>
+        <th>Primary Statistical Theorem</th>
+      </tr>
+      <tr>
+        <td><strong>Almost Sure ($a.s.$)</strong></td>
+        <td>Implies $\xrightarrow{p}$ and $\xrightarrow{d}$</td>
+        <td>Strong Law of Large Numbers (SLLN)</td>
+      </tr>
+      <tr>
+        <td><strong>Mean-Square ($L^2$)</strong></td>
+        <td>Implies $\xrightarrow{p}$ and $\xrightarrow{d}$</td>
+        <td>MSE Consistency of Estimators</td>
+      </tr>
+      <tr>
+        <td><strong>In Probability ($\xrightarrow{p}$)</strong></td>
+        <td>Implies $\xrightarrow{d}$</td>
+        <td>Weak Law of Large Numbers (WLLN)</td>
+      </tr>
+      <tr>
+        <td><strong>In Distribution ($\xrightarrow{d}$)</strong></td>
+        <td>Weakest (implied by all above)</td>
+        <td>Central Limit Theorem (CLT)</td>
+      </tr>
+    </table>
+
+    <h3>Why Does $\sqrt{n}$ Frequently Appear in Convergence Theorems?</h3>
+    <p>
+      The factor $\sqrt{n}$ arises directly from the <strong>additivity of variance under independence</strong>.
+      Suppose $X_1, \dots, X_n$ are independent and identically distributed (i.i.d.) with mean $\mu$ and finite variance $\sigma^2$. Because covariances between independent variables are zero ($\text{Cov}(X_i, X_j) = 0$ for $i \neq j$), the variance of their sum scales linearly with $n$:
+      <br>
+      <code>Var(∑ Xᵢ) = ∑ Var(Xᵢ) = n · σ²</code>
+    </p>
+    <p>
+      Consequently, the standard deviation (the natural scale of random fluctuations) grows proportionally to $\sqrt{n}$:
+      <br>
+      <code>SD(∑ Xᵢ) = √n · σ</code>
+    </p>
+    <ul>
+      <li><strong>For the Sample Mean ($\bar{X}_n = \frac{1}{n}\sum X_i$):</strong> Dividing by $n$ yields $\text{Var}(\bar{X}_n) = \sigma^2 / n$, so the standard error shrinks at rate $1/\sqrt{n}$.</li>
+      <li><strong>For the CLT Normalization:</strong> To prevent the distribution of $\bar{X}_n - \mu$ from collapsing into a degenerate spike at $0$ as $n \to \infty$, we must magnify it by $\sqrt{n}$:
+      <br><code>√n (X̄ₙ - μ) ➔ N(0, σ²)</code>.
+      <br>This balances the shrinking variance $1/n$ with a scaling factor of $(\sqrt{n})^2 = n$, stabilizing the asymptotic variance at $\sigma^2$.</li>
+    </ul>
+
+    <h3>Interactive Check: Scaling Rates ($1/n$ vs $1/\sqrt{n}$)</h3>
+    <label for="sampleSizeInput">Sample Size (n):</label>
+    <input type="number" id="sampleSizeInput" value="400" min="10" max="100000">
+    <button onclick="runConvergenceDemo()">Simulate Sample Mean & CLT Scaling</button>
+    <div id="convOutput"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PART 2 -->
+  <h2>Part 2: Conditional Probability, Bayes' Theorem & Statistical Inference</h2>
+
+  <div class="card">
+    <h3>Conditional Probability & Bayes' Theorem</h3>
+    <p>
+      <strong>Conditional probability</strong> measures the probability of an event $A$ occurring given that another event $B$ has already occurred (with $P(B) > 0$):
+      <br>
+      <code>P(A | B) = P(A ∩ B) / P(B)</code>
+    </p>
+    <p>
+      By applying symmetry $P(A \cap B) = P(B \mid A)P(A)$, we derive <strong>Bayes' Theorem</strong>, which reverses conditioning:
+      <br>
+      <code>P(θ | D) = [ P(D | θ) · P(θ) ] / P(D)</code>
+    </p>
+
+    <h3>The Three Pillars of Bayesian Statistical Inference</h3>
+    <p>In Bayesian statistics, unknown model parameters $\theta$ are treated as random variables rather than fixed constants. Inference updates beliefs about $\theta$ after observing data $D$ through three core components:</p>
+    <ul>
+      <li>
+        <strong>1. Prior Probability $P(\theta)$:</strong> Represents our initial knowledge, domain expertise, or uncertainty about parameter $\theta$ <em>before</em> observing any new data.
+      </li>
+      <li>
+        <strong>2. Likelihood Function $L(\theta; D) = P(D \mid \theta)$:</strong> Measures how plausible the observed data $D$ is under different values of $\theta$. It bridges the statistical model to empirical observations.
+      </li>
+      <li>
+        <strong>3. Posterior Probability $P(\theta \mid D)$:</strong> The updated probability distribution of $\theta$ <em>after</em> combining prior beliefs with empirical evidence. The denominator $P(D) = \int P(D \mid \theta)P(\theta)\,d\theta$ acts as a normalizing constant so the posterior integrates to 1.
+      </li>
+    </ul>
+
+    <h3>Why Sequential Updating Plays a Central Role</h3>
+    <p>
+      Bayesian updating is naturally sequential and coherent: today's posterior distribution $P(\theta \mid D_1)$ becomes tomorrow's prior distribution when a new dataset $D_2$ arrives. This makes Bayesian inference ideal for real-time decision systems, A/B testing, spam filtering, and medical diagnostics without needing to reprocess historical raw data from scratch.
+    </p>
+
+    <h3>Examples, Advantages, and Limitations</h3>
+    <ul>
+      <li>
+        <strong>Example 1 — Cybersecurity Intrusion Detection:</strong> Suppose a server has a low base rate (<em>Prior</em>) of being compromised, $P(\text{Attack}) = 0.01$. An IDS alert triggers with high sensitivity (<em>Likelihood</em>), $P(\text{Alert} \mid \text{Attack}) = 0.95$, and a $5\%$ false positive rate $P(\text{Alert} \mid \text{No Attack}) = 0.05$. Bayes' Theorem reveals that even when an alert fires, the <em>Posterior</em> probability of a true attack is only $\approx 16.1\%$ due to the low prior base rate.
+      </li>
+      <li>
+        <strong>Example 2 — Beta-Binomial Coin/Conversion Rate Estimation:</strong> Modeling an unknown click-through rate $\theta$ with a $\text{Beta}(\alpha, \beta)$ prior and observing $k$ clicks in $n$ trials (Binomial likelihood) yields an exact $\text{Beta}(\alpha + k, \beta + n - k)$ posterior.
+      </li>
+      <li>
+        <strong>Advantages & Limitations:</strong>
+        <br><em>Advantages:</em> Produces full probability distributions for parameters (direct uncertainty quantification), incorporates domain knowledge, and performs well on small samples.
+        <br><em>Limitations:</em> Subjective choice of priors can bias conclusions when sample sizes are small; computing the normalizing constant $P(D)$ in high-dimensional models often requires heavy numerical approximation (e.g., MCMC).
+      </li>
+    </ul>
+
+    <h3>Interactive Bayesian Updating Calculator</h3>
+    <p>Test how the <strong>Prior</strong> and <strong>Likelihood</strong> shape the <strong>Posterior</strong> probability in an intrusion/diagnostic scenario:</p>
+    <label for="priorInput">Prior P(H) [%]:</label>
+    <input type="number" id="priorInput" value="1" step="0.5" min="0.1" max="99">
+
+    <label for="sensInput">Likelihood P(E|H) [%]:</label>
+    <input type="number" id="sensInput" value="95" step="1" min="1" max="100">
+
+    <label for="fprInput">False Positive P(E|¬H) [%]:</label>
+    <input type="number" id="fprInput" value="5" step="0.5" min="0.1" max="100">
+
+    <button onclick="runBayesCalc()">Compute Posterior P(H|E)</button>
+    <div id="bayesOutput"></div>
+  </div>
+
+  <script>
+    // Part 1 Simulation: LLN vs CLT scaling on Uniform(0, 1) where mu = 0.5, sigma^2 = 1/12
+    function runConvergenceDemo() {
+      const n = parseInt(document.getElementById('sampleSizeInput').value);
+      const trials = 1000;
+      const mu = 0.5;
+      const sigma = Math.sqrt(1 / 12);
+
+      let sampleMeans = [];
+      let cltStats = [];
+
+      for (let t = 0; t < trials; t++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) {
+          sum += Math.random();
+        }
+        let mean = sum / n;
+        sampleMeans.push(mean);
+        cltStats.push(Math.sqrt(n) * (mean - mu) / sigma);
+      }
+
+      const avgMean = sampleMeans.reduce((a, b) => a + b, 0) / trials;
+      const varMean = sampleMeans.reduce((a, b) => a + Math.pow(b - avgMean, 2), 0) / trials;
+
+      const avgClt = cltStats.reduce((a, b) => a + b, 0) / trials;
+      const varClt = cltStats.reduce((a, b) => a + Math.pow(b - avgClt, 2), 0) / trials;
+
+      document.getElementById('convOutput').innerHTML = `<div class="output-box">
+        <strong>Uniform(0,1) Simulation (n = ${n}, across ${trials} trials):</strong><br><br>
+        <strong>1. Sample Mean X̄ₙ (LLN):</strong><br>
+        - Empirical Mean: ${avgMean.toFixed(5)} (True μ = 0.50000)<br>
+        - Empirical Variance: ${varMean.toFixed(6)} (Theoretical σ²/n = ${(1 / (12 * n)).toFixed(6)})<br><br>
+        <strong>2. Standardized CLT Variable √n(X̄ₙ - μ)/σ:</strong><br>
+        - Empirical Mean: ${avgClt.toFixed(4)} (Target N(0,1) mean = 0)<br>
+        - Empirical Variance: ${varClt.toFixed(4)} (Target N(0,1) variance = 1.0000)
+      </div>`;
+    }
+
+    // Part 2 Calculator: Bayes' Theorem
+    function runBayesCalc() {
+      const prior = parseFloat(document.getElementById('priorInput').value) / 100;
+      const likelihood = parseFloat(document.getElementById('sensInput').value) / 100;
+      const fpr = parseFloat(document.getElementById('fprInput').value) / 100;
+
+      const evidence = (likelihood * prior) + (fpr * (1 - prior));
+      const posterior = (likelihood * prior) / evidence;
+
+      document.getElementById('bayesOutput').innerHTML = `<div class="output-box">
+        <strong>Bayesian Updating Breakdown:</strong><br>
+        - Prior P(H): ${(prior * 100).toFixed(2)}%<br>
+        - Likelihood P(E | H): ${(likelihood * 100).toFixed(2)}%<br>
+        - Marginal Evidence P(E): ${(evidence * 100).toFixed(2)}%<br>
+        - <strong>Posterior P(H | E): ${(posterior * 100).toFixed(2)}%</strong><br><br>
+        <em>Notice how even with a strong likelihood, a low prior base rate heavily moderates the final posterior probability.</em>
+      </div>`;
+    }
+
+    // Initialize defaults
+    runConvergenceDemo();
+    runBayesCalc();
+  </script>
+
+</body>
+</html>
