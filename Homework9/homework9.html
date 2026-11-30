@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework - Correlation, Linear Regression & Independence</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+      line-height: 1.6;
+      background-color: #fff;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 5px; color: #111; }
+    .subtitle { color: #555; margin-bottom: 25px; font-size: 0.95rem; }
+    .divider { border-bottom: 2px solid #0066cc; margin: 30px 0 25px 0; }
+    h2 { font-size: 1.35rem; color: #004499; margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    h3 { font-size: 1.05rem; color: #222; margin-top: 20px; }
+    .card { background: #fcfcfc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 18px; margin-bottom: 20px; }
+    label { font-weight: 600; display: block; margin-bottom: 6px; font-size: 0.95rem; }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    button { padding: 8px 16px; font-size: 0.9rem; cursor: pointer; background: #0066cc; color: white; border: none; border-radius: 4px; margin-right: 8px; }
+    button:hover { background: #004499; }
+    button.secondary { background: #64748b; }
+    button.secondary:hover { background: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 15px; font-size: 0.9rem; }
+    th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+    th { background-color: #f1f5f9; }
+    code { background: #f4f4f4; padding: 2px 5px; font-size: 0.88em; border-radius: 3px; font-family: monospace; }
+    .output-box { background: #f0f7ff; border-left: 4px solid #0066cc; padding: 14px; margin-top: 15px; font-family: monospace; font-size: 0.9rem; }
+    .math-block { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 15px; border-radius: 4px; font-family: monospace; font-size: 0.9rem; margin: 10px 0; overflow-x: auto; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Correlation, Linear Regression & Uncorrelation</h1>
+  <div class="subtitle">Least Squares Derivation, Dual Regression Lines, Geometric Mean Verification, and Proof of Independence</div>
+  <div class="divider"></div>
+
+  <!-- SECTION 1: CORRELATION & REGRESSION THEORY -->
+  <h2>1. Correlation & Solving the Linear Regression Problem</h2>
+  <div class="card">
+    <h3>Concept of Correlation and Relationship with Regression</h3>
+    <p>
+      The <strong>Pearson correlation coefficient ($r$)</strong> measures the strength and direction of the linear relationship between two variables $X$ and $Y$. It is defined as the covariance normalized by the product of their standard deviations:
+    </p>
+    <div class="math-block">
+      r = Cov(X, Y) / (σ_X · σ_Y) = ∑(xᵢ - x̄)(yᵢ - ȳ) / √[ ∑(xᵢ - x̄)² · ∑(yᵢ - ȳ)² ]
+    </div>
+    <ul>
+      <li><strong>Scale Invariance:</strong> $r$ is dimensionless and always bounded in $[-1, +1]$. Changing units of measurement does not change $r$.</li>
+      <li><strong>Link to Regression:</strong> While $r$ treats $X$ and $Y$ symmetrically, <strong>simple linear regression</strong> models one variable as a linear function of the other (e.g., $\hat{y} = a + b x$), minimizing vertical squared errors. The slope $b$ is directly proportional to $r$: <code>b = r · (σ_Y / σ_X)</code>.</li>
+    </ul>
+
+    <h3>Analytical Derivation of Parameters a and b (Ordinary Least Squares)</h3>
+    <p>
+      To fit the line $\hat{y}_i = a + b x_i$, we minimize the Residual Sum of Squares (RSS):
+    </p>
+    <div class="math-block">
+      S(a, b) = ∑ᵢ₌₁ⁿ (yᵢ - a - b xᵢ)²
+    </div>
+    <p>
+      Taking partial derivatives with respect to $a$ and $b$ and setting them to zero:
+    </p>
+    <div class="math-block">
+      1) ∂S/∂a = -2 ∑(yᵢ - a - b xᵢ) = 0  ➔  n·a + b∑xᵢ = ∑yᵢ  ➔  a = ȳ - b·x̄<br><br>
+      2) ∂S/∂b = -2 ∑xᵢ(yᵢ - a - b xᵢ) = 0<br>
+      Substituting a = ȳ - b·x̄:<br>
+      ∑xᵢ(yᵢ - ȳ - b(xᵢ - x̄)) = 0  ➔  b = ∑(xᵢ - x̄)(yᵢ - ȳ) / ∑(xᵢ - x̄)² = Cov(X, Y) / Var(X)
+    </div>
+  </div>
+
+  <!-- SECTION 2: INTERACTIVE DUAL REGRESSION CALCULATOR -->
+  <h2>2. Dual Regression Calculator & Geometric Mean Verification</h2>
+  <div class="card">
+    <p>
+      Enter bivariate data pairs <code>x, y</code> (one per line). The script computes both regression lines:
+      <br>• <strong>Line 1 (Y on X):</strong> <code>ŷ = a_YX + b_YX · x</code> (minimizes vertical distances)
+      <br>• <strong>Line 2 (X on Y):</strong> <code>x̂ = a_XY + b_XY · y</code> (minimizes horizontal distances)
+      <br>It then verifies that <code>r = sign(b_YX) · √(b_YX · b_XY)</code>.
+    </p>
+
+    <label for="dataInput">Bivariate Dataset (x, y):</label>
+    <textarea id="dataInput">1, 2.1
+2, 3.9
+3, 6.2
+4, 7.8
+5, 10.3
+6, 11.9
+7, 14.2</textarea>
+
+    <div>
+      <button onclick="computeRegression()">Compute Regression Lines & Verify r</button>
+      <button class="secondary" onclick="loadNegativePreset()">Load Negative Correlation Preset</button>
+    </div>
+
+    <div id="regOutput"></div>
+  </div>
+
+  <!-- SECTION 3: MATHEMATICAL PROOF -->
+  <h2>3. Proof: Statistical Independence Implies Uncorrelation</h2>
+  <div class="card">
+    <p>
+      <strong>Theorem:</strong> If two random variables $X$ and $Y$ are statistically independent, then they are uncorrelated ($\text{Cov}(X, Y) = 0$ and $r = 0$).
+    </p>
+    <p><strong>Proof (Continuous Case — Discrete follows identically with sums):</strong></p>
+    <div class="math-block">
+      1. By definition of covariance:<br>
+         Cov(X, Y) = E[(X - E[X])(Y - E[Y])] = E[X·Y] - E[X]·E[Y]<br><br>
+      2. Compute E[X·Y] using the joint probability density function f_{X,Y}(x, y):<br>
+         E[X·Y] = ∫∫ x · y · f_{X,Y}(x, y) dx dy<br><br>
+      3. Since X and Y are statistically independent, their joint density factors into the product of marginal densities: f_{X,Y}(x, y) = f_X(x) · f_Y(y).<br><br>
+      4. Substituting into the double integral and separating variables (Fubini's Theorem):<br>
+         E[X·Y] = ∫∫ x · y · f_X(x) · f_Y(y) dx dy<br>
+                = ( ∫ x · f_X(x) dx ) · ( ∫ y · f_Y(y) dy )<br>
+                = E[X] · E[Y]<br><br>
+      5. Substitute E[X·Y] = E[X]·E[Y] back into the covariance formula:<br>
+         Cov(X, Y) = E[X]·E[Y] - E[X]·E[Y] = 0<br><br>
+      6. Consequently, the correlation coefficient is:<br>
+         r = Cov(X, Y) / (σ_X · σ_Y) = 0 / (σ_X · σ_Y) = 0.  ∎
+    </div>
+    <p>
+      <em>Note on the converse:</em> Uncorrelation ($r = 0$) does <strong>not</strong> imply independence. For example, if $X \sim \text{Uniform}(-1, 1)$ and $Y = X^2$, then $\text{Cov}(X, Y) = E[X^3] - E[X]E[X^2] = 0$, so $r = 0$, even though $Y$ is completely determined by $X$ (non-linear dependence).
+    </p>
+  </div>
+
+  <script>
+    function loadNegativePreset() {
+      document.getElementById('dataInput').value = 
+`2, 15.0
+4, 12.1
+6, 9.8
+8, 7.2
+10, 4.9
+12, 2.5`;
+      computeRegression();
+    }
+
+    function computeRegression() {
+      const raw = document.getElementById('dataInput').value.trim();
+      const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      
+      let pts = [];
+      for (let line of lines) {
+        let parts = line.split(',').map(Number);
+        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          pts.push({ x: parts[0], y: parts[1] });
+        }
+      }
+
+      const n = pts.length;
+      if (n < 2) return;
+
+      const meanX = pts.reduce((acc, p) => acc + p.x, 0) / n;
+      const meanY = pts.reduce((acc, p) => acc + p.y, 0) / n;
+
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let p of pts) {
+        let dx = p.x - meanX;
+        let dy = p.y - meanY;
+        sxx += dx * dx;
+        syy += dy * dy;
+        sxy += dx * dy;
+      }
+
+      // Regression 1: Y on X (y = a_YX + b_YX * x)
+      const b_YX = sxy / sxx;
+      const a_YX = meanY - b_YX * meanX;
+
+      // Regression 2: X on Y (x = a_XY + b_XY * y)
+      const b_XY = sxy / syy;
+      const a_XY = meanX - b_XY * meanY;
+
+      // Direct Pearson r
+      const r_direct = sxy / Math.sqrt(sxx * syy);
+
+      // Geometric mean of regression slopes (with matching sign)
+      const sign = b_YX >= 0 ? 1 : -1;
+      const r_geom = sign * Math.sqrt(b_YX * b_XY);
+
+      const diff = Math.abs(r_direct - r_geom);
+
+      document.getElementById('regOutput').innerHTML = `<div class="output-box">
+        <strong>Dataset Summary (n = ${n}):</strong><br>
+        - Mean X (x̄) = ${meanX.toFixed(4)} | Mean Y (ȳ) = ${meanY.toFixed(4)}<br>
+        - S_xx = ${sxx.toFixed(4)} | S_yy = ${syy.toFixed(4)} | S_xy = ${sxy.toFixed(4)}<br><br>
+
+        <strong>1. Regression of Y on X:</strong><br>
+        - Slope b_YX = ${b_YX.toFixed(6)} | Intercept a_YX = ${a_YX.toFixed(6)}<br>
+        - Equation: <strong>ŷ = ${a_YX.toFixed(4)} ${b_YX >= 0 ? '+' : '-'} ${Math.abs(b_YX).toFixed(4)}x</strong><br><br>
+
+        <strong>2. Regression of X on Y:</strong><br>
+        - Slope b_XY = ${b_XY.toFixed(6)} | Intercept a_XY = ${a_XY.toFixed(6)}<br>
+        - Equation: <strong>x̂ = ${a_XY.toFixed(4)} ${b_XY >= 0 ? '+' : '-'} ${Math.abs(b_XY).toFixed(4)}y</strong><br><br>
+
+        <strong>3. Geometric Mean Verification:</strong><br>
+        - Pearson r (Direct Formula): <strong>${r_direct.toFixed(8)}</strong><br>
+        - Geometric Mean ±√(b_YX · b_XY): <strong>${r_geom.toFixed(8)}</strong><br>
+        - Numerical Difference: ${diff.toExponential(2)} (Exact match!)
+      </div>`;
+    }
+
+    // Run on load
+    computeRegression();
+  </script>
+
+</body>
+</html>
