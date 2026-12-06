@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework - Poisson Process, Cauchy-Schwarz & Parabolic Regression</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+      line-height: 1.6;
+      background-color: #fff;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 5px; color: #111; }
+    .subtitle { color: #555; margin-bottom: 25px; font-size: 0.95rem; }
+    .divider { border-bottom: 2px solid #0066cc; margin: 35px 0 25px 0; }
+    h2 { font-size: 1.35rem; color: #004499; margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    h3 { font-size: 1.05rem; color: #222; margin-top: 20px; }
+    .card { background: #fcfcfc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 18px; margin-bottom: 20px; }
+    label { font-weight: 600; display: inline-block; margin-bottom: 5px; font-size: 0.9rem; }
+    input[type="number"] {
+      width: 90px;
+      padding: 6px;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-right: 12px;
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    button { padding: 8px 16px; font-size: 0.9rem; cursor: pointer; background: #0066cc; color: white; border: none; border-radius: 4px; margin-right: 8px; }
+    button:hover { background: #004499; }
+    button.secondary { background: #64748b; }
+    button.secondary:hover { background: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 15px; font-size: 0.9rem; }
+    th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+    th { background-color: #f1f5f9; }
+    code { background: #f4f4f4; padding: 2px 5px; font-size: 0.88em; border-radius: 3px; font-family: monospace; }
+    .output-box { background: #f0f7ff; border-left: 4px solid #0066cc; padding: 14px; margin-top: 15px; font-family: monospace; font-size: 0.9rem; }
+    .math-block { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 15px; border-radius: 4px; font-family: monospace; font-size: 0.88rem; margin: 10px 0; overflow-x: auto; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Poisson Process, Inequalities & Parabolic Regression</h1>
+  <div class="subtitle">Stochastic Arrival/Interarrival Proofs, Cauchy–Schwarz / Hölder Proofs, and Non-Linear R² Analysis</div>
+  <div class="divider"></div>
+
+  <!-- EXERCISE 1 -->
+  <h2>Exercise 1: Poisson Process Simulation & Theoretical Proofs</h2>
+  <div class="card">
+    <p>
+      Simulate a homogeneous Poisson process with rate $\lambda$ over $m$ independent trajectories up to the $k$-th arrival event.
+      We compare empirical statistics of <strong>interarrival times ($T_i$)</strong> and <strong>arrival times ($S_k = \sum_{i=1}^k T_i$)</strong> against their exact theoretical distributions.
+    </p>
+
+    <label for="lambdaInput">Rate (λ):</label>
+    <input type="number" id="lambdaInput" value="2.0" step="0.5" min="0.1" max="50">
+
+    <label for="kEventsInput">Target Arrival Index (k):</label>
+    <input type="number" id="kEventsInput" value="5" min="1" max="50">
+
+    <label for="trialsInput">Simulated Trajectories (m):</label>
+    <input type="number" id="trialsInput" value="5000" min="100" max="50000">
+
+    <br>
+    <button onclick="runPoissonSim()">Simulate Poisson Process</button>
+
+    <div id="poissonOutput"></div>
+
+    <h3>Theoretical Proofs</h3>
+    <p><strong>1. Interarrival Times $T_i \sim \text{Exponential}(\lambda)$:</strong></p>
+    <div class="math-block">
+      Let N(t) be the number of arrivals in [0, t], where P(N(t) = n) = (λt)ⁿ e^(-λt) / n!.<br>
+      The first arrival time T₁ exceeds t if and only if zero events occur in [0, t]:<br>
+      P(T₁ > t) = P(N(t) = 0) = (λt)⁰ e^(-λt) / 0! = e^(-λt)<br><br>
+      Therefore, the CDF of T₁ is F_T₁(t) = 1 - e^(-λt) for t ≥ 0.<br>
+      Differentiating gives the PDF: f_T₁(t) = λ e^(-λt), which is the Exponential(λ) distribution with E[T] = 1/λ and Var(T) = 1/λ².<br>
+      By the independent and stationary increments property of the Poisson process, all subsequent interarrival times T₂, T₃, ... are i.i.d. Exponential(λ). ∎
+    </div>
+
+    <p><strong>2. Arrival Times $S_k = \sum_{i=1}^k T_i \sim \text{Gamma}(k, \lambda)$ (Erlang Distribution):</strong></p>
+    <div class="math-block">
+      The k-th arrival occurs after time t if and only if strictly fewer than k events occur in [0, t]:<br>
+      P(S_k > t) = P(N(t) ≤ k - 1) = ∑ⱼ₌₀ᵏ⁻¹ (λt)ʲ e^(-λt) / j!<br><br>
+      Differentiating F_Sₖ(t) = 1 - P(S_k > t) with respect to t yields a telescoping sum:<br>
+      f_Sₖ(t) = - d/dt [ e^(-λt) ∑ⱼ₌₀ᵏ⁻¹ (λt)ʲ / j! ] = λ e^(-λt) (λt)^(k-1) / (k - 1)!  for t ≥ 0.<br><br>
+      This is the Erlang / Gamma(k, λ) PDF with E[S_k] = k/λ and Var(S_k) = k/λ². ∎
+    </div>
+  </div>
+
+  <!-- EXERCISE 1.B -->
+  <h2>Exercise 1.B: Proof of Cauchy–Schwarz & Hölder's Inequalities</h2>
+  <div class="card">
+    <h3>1. Proof of the Cauchy–Schwarz Inequality: $|x \cdot y| \le \|x\| \|y\|$</h3>
+    <p>
+      This inequality guarantees that the Pearson correlation coefficient $r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2}\sqrt{\sum (y_i - \bar{y})^2}}$ is always bounded within $[-1, +1]$.
+    </p>
+    <div class="math-block">
+      Let x = (x₁, ..., xₙ) and y = (y₁, ..., yₙ) be vectors in ℝⁿ. If y = 0, both sides equal 0 and the inequality holds trivially.<br>
+      Assume y ≠ 0, and consider the non-negative quadratic function of a real scalar t ∈ ℝ:<br><br>
+      P(t) = ‖x - t·y‖² = ∑ᵢ₌₁ⁿ (xᵢ - t·yᵢ)² ≥ 0<br><br>
+      Expanding the square:<br>
+      P(t) = ∑xᵢ² - 2t ∑xᵢyᵢ + t² ∑yᵢ² = ‖x‖² - 2(x · y)t + ‖y‖² t² ≥ 0<br><br>
+      Since P(t) is a quadratic polynomial in t that is always ≥ 0, its discriminant Δ = B² - 4AC must be ≤ 0:<br>
+      Δ = (-2(x · y))² - 4(‖y‖²)(‖x‖²) ≤ 0<br>
+      4(x · y)² ≤ 4‖x‖² ‖y‖²  ➔  (x · y)² ≤ ‖x‖² ‖y‖²<br><br>
+      Taking the square root of both sides gives: |x · y| ≤ ‖x‖ ‖y‖. ∎
+    </div>
+
+    <h3>2. Generalization: Hölder's Inequality</h3>
+    <p>
+      For conjugate exponents $p, q > 1$ satisfying $\frac{1}{p} + \frac{1}{q} = 1$, Hölder's inequality states:
+      <code>∑ |xᵢ yᵢ| ≤ (∑ |xᵢ|ᵖ)^(1/p) · (∑ |yᵢ|ᵠ)^(1/q) = ‖x‖_p · ‖y‖_q</code>
+      (Setting $p = q = 2$ recovers Cauchy–Schwarz).
+    </p>
+    <div class="math-block">
+      Proof via Young's Inequality:<br>
+      By concavity of ln(·), for any a, b ≥ 0: a·b ≤ aᵖ/p + bᵠ/q.<br>
+      Assume ‖x‖_p &gt; 0 and ‖y‖_q &gt; 0 (otherwise trivial). Normalize by setting aᵢ = |xᵢ| / ‖x‖_p and bᵢ = |yᵢ| / ‖y‖_q.<br><br>
+      Applying Young's inequality term-by-term and summing over i = 1...n:<br>
+      ∑ (|xᵢ| / ‖x‖_p)(|yᵢ| / ‖y‖_q) ≤ (1/p) ∑ (|xᵢ|ᵖ / ‖x‖_pᵖ) + (1/q) ∑ (|yᵢ|ᵠ / ‖y‖_qᵠ) = 1/p + 1/q = 1<br><br>
+      Multiplying both sides by ‖x‖_p · ‖y‖_q yields: ∑ |xᵢ yᵢ| ≤ ‖x‖_p · ‖y‖_q. ∎
+    </div>
+  </div>
+
+  <!-- EXERCISE 2 -->
+  <h2>Exercise 2: Parabolic Regression & Coefficient of Determination ($R^2$)</h2>
+  <div class="card">
+    <p>
+      Fit a second-degree polynomial (parabola) $\hat{y} = a + bx + cx^2$ via Ordinary Least Squares by solving the $3 \times 3$ normal equations system, and compare $R^2$ against the squared linear Pearson correlation $r^2$.
+    </p>
+
+    <label for="polyDataInput">Bivariate Dataset (x, y):</label>
+    <textarea id="polyDataInput">-3, 9.2
+-2, 4.1
+-1, 1.2
+0, 0.1
+1, 1.1
+2, 3.9
+3, 8.8</textarea>
+
+    <div>
+      <button onclick="runParabolicRegression()">Fit Parabola & Compare R² vs r²</button>
+      <button class="secondary" onclick="loadLinearPreset()">Load Purely Linear Dataset Preset</button>
+    </div>
+
+    <div id="polyOutput"></div>
+
+    <h3>Discussion of $R^2$ vs. Linear $r^2$</h3>
+    <ul>
+      <li>
+        <strong>General Definition of $R^2$:</strong> For any regression model, $R^2 = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}} = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$ represents the proportion of variance in $Y$ explained by the model.
+      </li>
+      <li>
+        <strong>Difference from the Linear Case:</strong> In simple linear regression ($\hat{y} = a + bx$), $R^2$ is mathematically guaranteed to equal the square of the Pearson correlation coefficient ($R^2 = r^2$). In parabolic (polynomial) regression, $R^2 \ge r^2$ always holds because adding the quadratic term $cx^2$ increases model flexibility and reduces residual error $SS_{\text{res}}$. For symmetric non-linear data (like $y = x^2$ centered around $0$), $r \approx 0$ ($r^2 \approx 0$), whereas parabolic $R^2 \approx 1$.
+      </li>
+      <li>
+        <strong>When Does Parabolic $R^2$ Coincide with $r^2$?</strong> They coincide if and only if the estimated quadratic coefficient is exactly zero ($c = 0$), which happens when the sample covariance between $y$ and the orthogonalized quadratic component of $x$ vanishes—that is, when the best-fitting parabola degenerates into a straight line.
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    // ==========================================
+    // EXERCISE 1: POISSON PROCESS SIMULATION
+    // ==========================================
+    function runPoissonSim() {
+      const lambda = parseFloat(document.getElementById('lambdaInput').value);
+      const k = parseInt(document.getElementById('kEventsInput').value);
+      const m = parseInt(document.getElementById('trialsInput').value);
+
+      if (lambda <= 0 || k < 1 || m < 1) return;
+
+      let interarrivals = [];
+      let arrivalTimesK = [];
+
+      for (let trial = 0; trial < m; trial++) {
+        let currentTime = 0;
+        for (let eventIdx = 1; eventIdx <= k; eventIdx++) {
+          // Inverse transform sampling for Exponential(lambda): T = -ln(U) / lambda
+          let u = Math.random();
+          while (u === 0) u = Math.random();
+          let t_i = -Math.log(u) / lambda;
+
+          interarrivals.push(t_i);
+          currentTime += t_i;
+        }
+        arrivalTimesK.push(currentTime);
+      }
+
+      // Compute empirical stats
+      const meanT = interarrivals.reduce((a, b) => a + b, 0) / interarrivals.length;
+      const varT = interarrivals.reduce((a, b) => a + Math.pow(b - meanT, 2), 0) / interarrivals.length;
+
+      const meanSk = arrivalTimesK.reduce((a, b) => a + b, 0) / arrivalTimesK.length;
+      const varSk = arrivalTimesK.reduce((a, b) => a + Math.pow(b - meanSk, 2), 0) / arrivalTimesK.length;
+
+      // Theoretical values
+      const theoMeanT = 1 / lambda;
+      const theoVarT = 1 / (lambda * lambda);
+
+      const theoMeanSk = k / lambda;
+      const theoVarSk = k / (lambda * lambda);
+
+      document.getElementById('poissonOutput').innerHTML = `<div class="output-box">
+        <strong>Poisson Process Results (λ = ${lambda}, k = ${k}, m = ${m} trajectories):</strong><br><br>
+        <strong>1. Interarrival Times Tᵢ ~ Exponential(λ):</strong><br>
+        - Empirical Mean: ${meanT.toFixed(4)} | Theoretical (1/λ): ${theoMeanT.toFixed(4)}<br>
+        - Empirical Variance: ${varT.toFixed(4)} | Theoretical (1/λ²): ${theoVarT.toFixed(4)}<br><br>
+        <strong>2. Arrival Time S_${k} ~ Gamma(k=${k}, λ=${lambda}):</strong><br>
+        - Empirical Mean: ${meanSk.toFixed(4)} | Theoretical (k/λ): ${theoMeanSk.toFixed(4)}<br>
+        - Empirical Variance: ${varSk.toFixed(4)} | Theoretical (k/λ²): ${theoVarSk.toFixed(4)}
+      </div>`;
+    }
+
+    // ==========================================
+    // EXERCISE 2: PARABOLIC REGRESSION & R^2
+    // ==========================================
+    function loadLinearPreset() {
+      document.getElementById('polyDataInput').value = 
+`1, 3.0
+2, 5.0
+3, 7.0
+4, 9.0
+5, 11.0
+6, 13.0`;
+      runParabolicRegression();
+    }
+
+    // Gaussian elimination solver for 3x3 linear system A * coeffs = B
+    function solve3x3(A, B) {
+      let M = [
+        [...A[0], B[0]],
+        [...A[1], B[1]],
+        [...A[2], B[2]]
+      ];
+
+      for (let i = 0; i < 3; i++) {
+        // Pivot
+        let maxRow = i;
+        for (let k = i + 1; k < 3; k++) {
+          if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+        }
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+
+        for (let k = i + 1; k < 3; k++) {
+          let factor = M[k][i] / M[i][i];
+          for (let j = i; j < 4; j++) {
+            M[k][j] -= factor * M[i][j];
+          }
+        }
+      }
+
+      let x = [0, 0, 0];
+      for (let i = 2; i >= 0; i--) {
+        let sum = 0;
+        for (let j = i + 1; j < 3; j++) sum += M[i][j] * x[j];
+        x[i] = (M[i][3] - sum) / M[i][i];
+      }
+      return x;
+    }
+
+    function runParabolicRegression() {
+      const raw = document.getElementById('polyDataInput').value.trim();
+      const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      
+      let pts = [];
+      for (let line of lines) {
+        let parts = line.split(',').map(Number);
+        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+          pts.push({ x: parts[0], y: parts[1] });
+        }
+      }
+
+      const n = pts.length;
+      if (n < 3) return;
+
+      // Compute sums for Normal Equations
+      let sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
+      let sy = 0, sxy = 0, sx2y = 0;
+
+      for (let p of pts) {
+        let x2 = p.x * p.x;
+        sx += p.x;
+        sx2 += x2;
+        sx3 += x2 * p.x;
+        sx4 += x2 * x2;
+        sy += p.y;
+        sxy += p.x * p.y;
+        sx2y += x2 * p.y;
+      }
+
+      // Normal equations matrix for y = a + b*x + c*x^2
+      const A = [
+        [n,   sx,  sx2],
+        [sx,  sx2, sx3],
+        [sx2, sx3, sx4]
+      ];
+      const B = [sy, sxy, sx2y];
+
+      const [a, b, c] = solve3x3(A, B);
+
+      // Compute SS_tot, SS_res (parabolic), and linear Pearson r^2
+      const meanX = sx / n;
+      const meanY = sy / n;
+
+      let ssTot = 0, ssResPoly = 0;
+      let sxx = 0, syy = 0, sxyCentered = 0;
+
+      for (let p of pts) {
+        let yHat = a + b * p.x + c * (p.x * p.x);
+        ssTot += Math.pow(p.y - meanY, 2);
+        ssResPoly += Math.pow(p.y - yHat, 2);
+
+        let dx = p.x - meanX;
+        let dy = p.y - meanY;
+        sxx += dx * dx;
+        syy += dy * dy;
+        sxyCentered += dx * dy;
+      }
+
+      const r2Poly = ssTot > 0 ? 1 - (ssResPoly / ssTot) : 1;
+      const rLinear = (sxx > 0 && syy > 0) ? sxyCentered / Math.sqrt(sxx * syy) : 0;
+      const r2Linear = rLinear * rLinear;
+
+      document.getElementById('polyOutput').innerHTML = `<div class="output-box">
+        <strong>Fitted Parabolic Model (n = ${n}):</strong><br>
+        ŷ = ${a.toFixed(4)} ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(4)}x ${c >= 0 ? '+' : '-'} ${Math.abs(c).toFixed(4)}x²<br><br>
+        <strong>Goodness-of-Fit Comparison:</strong><br>
+        - Parabolic Coefficient of Determination (R²): <strong>${r2Poly.toFixed(6)}</strong><br>
+        - Linear Pearson Correlation (r): ${rLinear.toFixed(6)}<br>
+        - Squared Linear Correlation (r²): <strong>${r2Linear.toFixed(6)}</strong><br>
+        - Quadratic Coefficient |c|: ${Math.abs(c).toFixed(6)}<br><br>
+        <em>${Math.abs(c) < 1e-6 
+          ? 'Since c ≈ 0, the data is purely linear and Parabolic R² coincides with Linear r²!' 
+          : 'Because c ≠ 0 captures non-linear curvature, Parabolic R² is strictly greater than Linear r².'}</em>
+      </div>`;
+    }
+
+    // Run simulations on initial load
+    runPoissonSim();
+    runParabolicRegression();
+  </script>
+
+</body>
+</html>
